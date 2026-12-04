@@ -108,7 +108,9 @@
   .badge{font-family:"Saira Condensed",sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.12em;font-size:11px;color:var(--lod)}
   .badge.tcs{color:var(--tend)}
   .tytul{display:flex;align-items:center;gap:8px;font-family:"Saira Condensed",sans-serif;font-weight:700;font-size:21px;text-transform:uppercase;letter-spacing:.03em}
-  .flaga{font-size:20px;line-height:1}
+  .flaga{font-size:20px;line-height:1;display:inline-flex}
+  .flaga-img{border-radius:2px;vertical-align:middle;box-shadow:0 0 0 1px rgba(226,238,250,.15)}
+  .flaga-img.mala{width:16px;height:12px;margin-right:2px}
   .podium{display:flex;flex-wrap:wrap;gap:6px 14px;margin:10px 0 4px;font-size:13px}
   .podium .poz{font-family:"Saira Condensed",sans-serif;font-weight:800;color:var(--lod);margin-right:4px}
   .podium .pl{color:var(--snieg-dim)}
@@ -159,9 +161,14 @@
   // ============================================================
   var API_URL = "https://script.google.com/macros/s/AKfycbwdTZxfobCOROcDc54Jl5S3EAcHZ2Asy6Na58CBisRJP6LbdxazfhC2f7j5PrHN9S-ZBQ/exec";
 
-  var FLAGI = {POL:"🇵🇱",AUT:"🇦🇹",NOR:"🇳🇴",SLO:"🇸🇮",GER:"🇩🇪",JPN:"🇯🇵",SUI:"🇨🇭",FIN:"🇫🇮",USA:"🇺🇸",
-    ITA:"🇮🇹",CZE:"🇨🇿",BUL:"🇧🇬",FRA:"🇫🇷",KAZ:"🇰🇿",EST:"🇪🇪",CAN:"🇨🇦",SWE:"🇸🇪",CHN:"🇨🇳",KOR:"🇰🇷",ROU:"🇷🇴",UKR:"🇺🇦",TUR:"🇹🇷"};
-  function flaga(k){ return FLAGI[k] || "🏔"; }
+  // Kody FIS (3 litery) -> ISO (2 litery); flagi jako obrazki, bo Windows nie rysuje emoji flag
+  var ISO = {POL:"pl",AUT:"at",NOR:"no",SLO:"si",GER:"de",JPN:"jp",SUI:"ch",FIN:"fi",USA:"us",ITA:"it",CZE:"cz",
+    BUL:"bg",FRA:"fr",KAZ:"kz",EST:"ee",CAN:"ca",SWE:"se",CHN:"cn",KOR:"kr",ROU:"ro",UKR:"ua",TUR:"tr",SVK:"sk",GBR:"gb"};
+  function flaga(k){
+    var iso = ISO[k];
+    return iso ? '<img class="flaga-img" src="https://flagcdn.com/w40/'+iso+'.png" alt="'+k+'" width="22" height="16" loading="lazy">' : '🏔';
+  }
+  var PL = '<img class="flaga-img mala" src="https://flagcdn.com/w40/pl.png" alt="POL" width="16" height="12">';
   function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]; }); }
   function norm(s){ return String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/ł/g,"l").replace(/Ł/g,"L").replace(/\s+/g," ").trim().toUpperCase(); }
   // "SUNDAL Kristoffer Eriksen" -> "Sundal"
@@ -286,7 +293,7 @@
   function htmlPola(id){
     var h = '<div class="pola">';
     for(var i=1;i<=5;i++) h += '<label class="pole"><span class="nr">'+i+'.</span><input list="dl-wszyscy" class="sk" data-i="'+i+'" placeholder="skoczek na '+i+'. miejscu" autocomplete="off" aria-label="Miejsce '+i+'"></label>';
-    h += '<label class="pole polak-wiersz"><span class="etykieta">🇵🇱 Najlepszy Polak</span><input list="dl-polacy" class="polak" placeholder="wybierz" autocomplete="off" aria-label="Najlepszy Polak">' +
+    h += '<label class="pole polak-wiersz"><span class="etykieta">'+PL+' Najlepszy Polak</span><input list="dl-polacy" class="polak" placeholder="wybierz" autocomplete="off" aria-label="Najlepszy Polak">' +
       '<span class="etykieta">miejsce</span><input class="miejsce" type="number" min="1" max="70" inputmode="numeric" aria-label="Miejsce najlepszego Polaka"></label>';
     return h + '</div>';
   }
@@ -383,7 +390,7 @@
       if(k.wynik){
         podium = '<div class="podium">' + k.wynik.top.map(function(w){
           return '<span><span class="poz">'+w.rank+'.</span>'+esc(nazwisko(w.name))+'</span>'; }).join("") +
-          (k.wynik.polak ? '<span class="pl">🇵🇱 '+esc(nazwisko(k.wynik.polak.name))+' – '+(k.wynik.polak.rank || "?")+'.</span>' : '<span class="pl">🇵🇱 brak Polaka w wynikach</span>') + '</div>';
+          (k.wynik.polak ? '<span class="pl">'+PL+' '+esc(nazwisko(k.wynik.polak.name))+' – '+(k.wynik.polak.rank || "?")+'.</span>' : '<span class="pl">'+PL+' brak Polaka w wynikach</span>') + '</div>';
       }
       var ktosTypowal = d.gracze.some(function(g){ return k.typy[g.id] !== null && k.typy[g.id] !== undefined; });
       var kompakt = !k.wynik && !ktosTypowal && !(nastepny && nastepny.nr === k.nr);
@@ -398,7 +405,7 @@
             return '<span class="chip '+kl+'" title="'+esc(n)+'"><span class="i">'+(i+1)+'</span>'+esc(nazwisko(n))+'</span>';
           }).join("");
           var plTraf = p && p.polak, mTraf = p && p.polakMiejsce;
-          typy += '<span class="chip polak'+((plTraf||mTraf)?' traf':'')+'" title="'+esc(t.polak)+'">🇵🇱 '+esc(nazwisko(t.polak))+' – '+t.polakMiejsce+'.' +
+          typy += '<span class="chip polak'+((plTraf||mTraf)?' traf':'')+'" title="'+esc(t.polak)+'">'+PL+' '+esc(nazwisko(t.polak))+' – '+t.polakMiejsce+'.' +
             (p ? ' <b>'+(p.polak + p.polakMiejsce ? '+'+(p.polak + p.polakMiejsce) : '0')+'</b>' : '') + '</span>';
         }
         var suma = p ? '<span class="suma">'+p.suma+'</span>' : '<span class="suma brak">—</span>';
