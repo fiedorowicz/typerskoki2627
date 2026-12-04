@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Typer Skoków 2026/27 — Tomek · Magda · Kuba</title>
+<meta name="description" content="Domowy typer Pucharu Świata w skokach narciarskich 2026/27. TOP 5 + najlepszy Polak, wyniki z FIS pobierają się same.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;600;700;800&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --noc:#0A1220; --panel:#111C2E; --panel-2:#0D1726;
+    --linia:rgba(226,238,250,.10); --linia-mocna:rgba(226,238,250,.22);
+    --snieg:#E2EEFA; --snieg-dim:rgba(226,238,250,.58); --snieg-faint:rgba(226,238,250,.32);
+    --lod:#5CC8FF; --traf:#58D08B; --tend:#E8B84B; --pudlo:rgba(226,238,250,.28);
+    --blad:#F08A7E; --promien:10px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  @media (prefers-reduced-motion: reduce){ *{animation:none!important;transition:none!important} }
+  body{background:var(--noc);color:var(--snieg);font-family:"IBM Plex Sans",system-ui,sans-serif;font-size:15px;line-height:1.5;min-height:100vh}
+  button,input{font:inherit}
+
+  header{position:relative;overflow:hidden;border-bottom:1px solid var(--linia);padding:42px 20px 30px;text-align:center;
+    background:radial-gradient(ellipse 90% 130% at 50% -40%, rgba(92,200,255,.13), transparent 60%),var(--noc)}
+  /* profil skoczni: rozbieg + bula */
+  header svg.skocznia{position:absolute;right:-30px;bottom:-4px;width:360px;height:150px;opacity:.16;pointer-events:none}
+  .eyebrow{font-family:"Saira Condensed",sans-serif;text-transform:uppercase;letter-spacing:.32em;font-size:13px;color:var(--snieg-dim);margin-bottom:6px}
+  h1{font-family:"Saira Condensed",sans-serif;font-weight:800;text-transform:uppercase;font-size:clamp(40px,8vw,68px);line-height:.95;letter-spacing:.02em;position:relative}
+  h1 .rok{color:var(--lod)}
+  .zasady{margin-top:12px;font-size:13px;color:var(--snieg-dim);position:relative}
+  .zasady b{color:var(--snieg)}
+
+  main{max-width:900px;margin:0 auto;padding:24px 16px 80px}
+
+  .login{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center;
+    background:var(--panel);border:1px solid var(--linia);border-radius:var(--promien);padding:12px 14px;margin-bottom:26px}
+  .login label{font-size:13px;color:var(--snieg-dim)}
+  .login select,.login input,.pole input{background:var(--panel-2);border:1px solid var(--linia-mocna);color:var(--snieg);border-radius:6px;padding:8px 10px;font-size:14px}
+  .login input{width:90px;text-align:center;letter-spacing:.2em}
+  select:focus-visible,input:focus-visible,.przycisk:focus-visible,.filtr:focus-visible{outline:2px solid var(--lod);outline-offset:2px}
+  .przycisk{background:var(--lod);color:var(--noc);border:none;border-radius:6px;font-family:"Saira Condensed",sans-serif;font-weight:700;
+    text-transform:uppercase;letter-spacing:.08em;font-size:14px;padding:9px 18px;cursor:pointer}
+  .przycisk:disabled{opacity:.4;cursor:default}
+  .przycisk.drugi{background:transparent;color:var(--snieg-dim);border:1px solid var(--linia-mocna)}
+  .zalogowany-info{display:flex;align-items:center;gap:10px;font-size:14px}
+  .kropka{width:9px;height:9px;border-radius:50%;flex:none;display:inline-block}
+  .login-blad{width:100%;text-align:center;font-size:13px;color:var(--blad)}
+  .info-pasek{text-align:center;color:var(--snieg-faint);padding:36px 0;font-size:14px}
+  .info-pasek.blad{color:var(--blad)}
+
+  /* TABLICA */
+  .scoreboard{background:var(--panel);border:1px solid var(--linia);border-radius:var(--promien);overflow:hidden;margin-bottom:34px}
+  .pasek-lidera{height:4px;background:var(--linia)}
+  .sb-naglowek{display:flex;justify-content:space-between;align-items:baseline;padding:14px 18px 0}
+  .sb-naglowek h2,.sekcja-naglowek{font-family:"Saira Condensed",sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.12em;font-size:16px;color:var(--snieg-dim)}
+  .postep{font-size:12px;color:var(--snieg-faint)}
+  table{width:100%;border-collapse:collapse}
+  .scoreboard th{font-family:"Saira Condensed",sans-serif;font-weight:600;text-transform:uppercase;letter-spacing:.14em;font-size:11px;
+    color:var(--snieg-faint);text-align:right;padding:14px 18px 8px;border-bottom:1px solid var(--linia)}
+  .scoreboard th:first-child,.scoreboard td:first-child{text-align:left}
+  .scoreboard td{padding:12px 18px;border-bottom:1px solid var(--linia);text-align:right;vertical-align:middle}
+  .scoreboard tr:last-child td{border-bottom:none}
+  .gracz-cell{display:flex;align-items:center;gap:10px}
+  .gracz-nazwa{font-weight:600;font-size:16px}
+  .pozycja{font-family:"Saira Condensed",sans-serif;font-weight:700;font-size:14px;color:var(--snieg-faint);width:18px;display:inline-block}
+  .pkt{font-family:"Saira Condensed",sans-serif;font-weight:800;font-size:34px;line-height:1;font-variant-numeric:tabular-nums}
+  .stat-sm{font-size:14px;color:var(--snieg-dim);font-variant-numeric:tabular-nums}
+  .lider .pkt{color:var(--lod)}
+  @media(max-width:560px){ .scoreboard th:nth-child(4),.scoreboard td:nth-child(4){display:none} .pkt{font-size:28px} .scoreboard td,.scoreboard th{padding-left:10px;padding-right:10px} }
+
+  /* TYPOWANIE */
+  .sekcja-naglowek{margin:0 0 12px;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+  .dopisek{font-family:"IBM Plex Sans",sans-serif;text-transform:none;letter-spacing:0;font-weight:400;font-size:12px;color:var(--snieg-faint)}
+  .typuj-box{margin-bottom:34px}
+  .typuj-karta{background:var(--panel);border:1px solid rgba(92,200,255,.38);border-radius:var(--promien);padding:14px 16px;margin-bottom:12px}
+  .karta-tytul{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:12px}
+  .karta-tytul .gdzie{font-family:"Saira Condensed",sans-serif;font-weight:700;font-size:22px;text-transform:uppercase;letter-spacing:.04em}
+  .karta-tytul .kiedy{font-size:13px;color:var(--snieg-dim);text-align:right}
+  .pola{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px}
+  @media(max-width:620px){ .pola{grid-template-columns:1fr} }
+  .pola>*{min-width:0}
+  .pole{display:flex;align-items:center;gap:8px;min-width:0}
+  .pole .nr{font-family:"Saira Condensed",sans-serif;font-weight:800;font-size:20px;color:var(--lod);width:26px;text-align:right;flex:none}
+  .pole input{flex:1;min-width:0}
+  .pole input.zle{border-color:var(--blad)}
+  .pole.polak-wiersz{grid-column:1/-1;flex-wrap:wrap;border-top:1px dashed var(--linia);padding-top:10px;margin-top:4px}
+  .pole .etykieta{font-size:13px;color:var(--snieg-dim);flex:none}
+  .pole input.miejsce{flex:none;width:74px;text-align:center}
+  .pole.polak-wiersz input.polak{min-width:150px}
+  .konkurs.kompakt{padding:10px 16px}
+  .konkurs.kompakt .tytul{font-size:17px}
+  .typuj-akcje{margin-top:12px;display:flex;gap:10px;align-items:center;justify-content:flex-end;flex-wrap:wrap}
+  .typuj-akcje .uwaga{font-size:12px;color:var(--snieg-faint);margin-right:auto}
+  .typuj-blad{font-size:13px;color:var(--blad)}
+  .typuj-ok{font-size:13px;color:var(--traf)}
+
+  /* LISTA KONKURSÓW */
+  .filtry{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
+  .filtr{background:transparent;border:1px solid var(--linia-mocna);color:var(--snieg-dim);font-family:"Saira Condensed",sans-serif;
+    text-transform:uppercase;letter-spacing:.1em;font-size:13px;font-weight:600;padding:7px 16px;border-radius:999px;cursor:pointer}
+  .filtr:hover{color:var(--snieg)}
+  .filtr.aktywny{background:var(--snieg);color:var(--noc);border-color:var(--snieg)}
+  .konkurs{background:var(--panel-2);border:1px solid var(--linia);border-radius:var(--promien);padding:14px 16px 12px;margin-bottom:10px}
+  .konkurs.nastepny{border-color:rgba(92,200,255,.5)}
+  .konkurs.odwolany{opacity:.5}
+  .meta{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:12px;color:var(--snieg-faint);margin-bottom:6px}
+  .badge{font-family:"Saira Condensed",sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.12em;font-size:11px;color:var(--lod)}
+  .badge.tcs{color:var(--tend)}
+  .tytul{display:flex;align-items:center;gap:8px;font-family:"Saira Condensed",sans-serif;font-weight:700;font-size:21px;text-transform:uppercase;letter-spacing:.03em}
+  .flaga{font-size:20px;line-height:1}
+  .podium{display:flex;flex-wrap:wrap;gap:6px 14px;margin:10px 0 4px;font-size:13px}
+  .podium .poz{font-family:"Saira Condensed",sans-serif;font-weight:800;color:var(--lod);margin-right:4px}
+  .podium .pl{color:var(--snieg-dim)}
+  .wiersz-gracza{display:grid;grid-template-columns:96px 1fr auto;gap:10px;align-items:center;padding:8px 0;border-top:1px dashed var(--linia)}
+  .wiersz-gracza .kto{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--snieg-dim)}
+  .typy{display:flex;flex-wrap:wrap;gap:5px}
+  .chip{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--linia);border-radius:999px;padding:2px 9px;font-size:12px;background:var(--panel);white-space:nowrap}
+  .chip .i{font-family:"Saira Condensed",sans-serif;font-weight:700;color:var(--snieg-faint)}
+  .chip.dokladna{border-color:rgba(88,208,139,.6);color:var(--traf)}
+  .chip.obecnosc{border-color:rgba(232,184,75,.6);color:var(--tend)}
+  .chip.pudlo{color:var(--pudlo)}
+  .chip.polak{border-style:dashed}
+  .chip.polak.traf{border-color:rgba(88,208,139,.6);color:var(--traf);border-style:solid}
+  .suma{font-family:"Saira Condensed",sans-serif;font-weight:800;font-size:22px;font-variant-numeric:tabular-nums;min-width:34px;text-align:right}
+  .suma.brak{color:var(--snieg-faint);font-size:15px;font-weight:600}
+  @media(max-width:560px){ .wiersz-gracza{grid-template-columns:1fr auto} .wiersz-gracza .typy{grid-column:1/-1;grid-row:2} }
+
+  footer{text-align:center;font-size:12px;color:var(--snieg-faint);padding:30px 16px 40px;border-top:1px solid var(--linia)}
+</style>
+</head>
+<body>
+
+<header>
+  <svg class="skocznia" viewBox="0 0 360 150" aria-hidden="true">
+    <path d="M0 6 C60 10 120 40 150 70 L160 74 L162 70 C210 90 260 130 360 146" fill="none" stroke="#E2EEFA" stroke-width="3"/>
+  </svg>
+  <p class="eyebrow">Tomek · Magda · Kuba</p>
+  <h1>Typer Skoków <span class="rok">26/27</span></h1>
+  <p class="zasady">TOP 5: <b>3 pkt</b> za dokładne miejsce · <b>1 pkt</b> za skoczka w piątce · najlepszy Polak <b>2 pkt</b> + jego miejsce <b>3 pkt</b> · zwycięzca TCS <b>5 pkt</b><br>typy do startu 1. serii, bez poprawek</p>
+</header>
+
+<main>
+  <section class="login" id="loginBox" aria-label="Logowanie"></section>
+  <div id="zawartosc"><p class="info-pasek">Ładowanie danych…</p></div>
+</main>
+
+<footer>Wyniki pobierają się z FIS co godzinę · cudze typy zobaczysz, gdy sam obstawisz konkurs albo gdy ruszy 1. seria</footer>
+
+<datalist id="dl-wszyscy"></datalist>
+<datalist id="dl-polacy"></datalist>
+
+<script>
+(function(){
+  "use strict";
+
+  // ============================================================
+  //  TU WKLEJ ADRES SWOJEJ APLIKACJI APPS SCRIPT (kończy się na /exec)
+  // ============================================================
+  var API_URL = "TUTAJ_WKLEJ_ADRES_EXEC";
+
+  var FLAGI = {POL:"🇵🇱",AUT:"🇦🇹",NOR:"🇳🇴",SLO:"🇸🇮",GER:"🇩🇪",JPN:"🇯🇵",SUI:"🇨🇭",FIN:"🇫🇮",USA:"🇺🇸",
+    ITA:"🇮🇹",CZE:"🇨🇿",BUL:"🇧🇬",FRA:"🇫🇷",KAZ:"🇰🇿",EST:"🇪🇪",CAN:"🇨🇦",SWE:"🇸🇪",CHN:"🇨🇳",KOR:"🇰🇷",ROU:"🇷🇴",UKR:"🇺🇦",TUR:"🇹🇷"};
+  function flaga(k){ return FLAGI[k] || "🏔"; }
+  function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]; }); }
+  function norm(s){ return String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/ł/g,"l").replace(/Ł/g,"L").replace(/\s+/g," ").trim().toUpperCase(); }
+  // "SUNDAL Kristoffer Eriksen" -> "Sundal"
+  function nazwisko(n){
+    var t = String(n).split(" "), out = [];
+    for(var i=0;i<t.length;i++){ if(t[i] && t[i] === t[i].toUpperCase() && /[A-Z]/.test(t[i])) out.push(t[i]); else break; }
+    if(!out.length) return n;
+    return out.map(function(x){ return x.charAt(0) + x.slice(1).toLowerCase(); }).join(" ");
+  }
+
+  var STAN = { dane:null, filtr:"nadchodzace",
+    gracz: localStorage.getItem("skoki_gracz") || "", pin: localStorage.getItem("skoki_pin") || "" };
+
+  var fmtKiedy = new Intl.DateTimeFormat("pl-PL", {weekday:"short", day:"numeric", month:"short", hour:"2-digit", minute:"2-digit", timeZone:"Europe/Warsaw"});
+
+  function laduj(){
+    var url = API_URL + "?gracz=" + encodeURIComponent(STAN.gracz) + "&pin=" + encodeURIComponent(STAN.pin) + "&t=" + Date.now();
+    fetch(url).then(function(r){ return r.json(); }).then(function(d){
+      STAN.dane = d; wypelnijListy(); rysujLogin(); rysujWszystko();
+    }).catch(function(){
+      document.getElementById("zawartosc").innerHTML = '<p class="info-pasek blad">Nie udało się pobrać danych. Odśwież stronę.' +
+        (API_URL.indexOf("TUTAJ") === 0 ? '<br>W index.html nie wklejono jeszcze adresu API_URL.' : '') + '</p>';
+    });
+  }
+
+  function zapisz(cel, dane, cb){
+    var url = API_URL + "?akcja=zapisz&gracz=" + encodeURIComponent(STAN.gracz) + "&pin=" + encodeURIComponent(STAN.pin) +
+      "&cel=" + encodeURIComponent(cel) + "&dane=" + encodeURIComponent(JSON.stringify(dane)) + "&t=" + Date.now();
+    fetch(url).then(function(r){ return r.json(); }).then(cb)
+      .catch(function(){ cb({ok:false, blad:"Błąd połączenia — spróbuj jeszcze raz."}); });
+  }
+
+  function wypelnijListy(){
+    var sk = (STAN.dane && STAN.dane.skoczkowie) || [];
+    sk = sk.slice().sort(function(a,b){ return a.name.localeCompare(b.name, "pl"); });
+    document.getElementById("dl-wszyscy").innerHTML = sk.map(function(s){ return '<option value="'+esc(s.name)+'">'+esc(s.kraj)+'</option>'; }).join("");
+    document.getElementById("dl-polacy").innerHTML = sk.filter(function(s){ return s.kraj === "POL"; })
+      .map(function(s){ return '<option value="'+esc(s.name)+'"></option>'; }).join("");
+  }
+  function znajdzSkoczka(v, tylkoPolacy){
+    var n = norm(v);
+    return (STAN.dane.skoczkowie || []).find(function(s){ return norm(s.name) === n && (!tylkoPolacy || s.kraj === "POL"); });
+  }
+
+  // ---------- LOGOWANIE ----------
+  function rysujLogin(){
+    var box = document.getElementById("loginBox"), d = STAN.dane;
+    if(!d || !d.ok){ box.innerHTML = ""; return; }
+    if(d.zalogowany){
+      var g = d.gracze.find(function(x){ return x.id === d.zalogowany; });
+      box.innerHTML = '<span class="zalogowany-info"><span class="kropka" style="background:'+esc(g.kolor)+'"></span>Typujesz jako <b>'+esc(g.nazwa)+'</b></span>' +
+        '<button class="przycisk drugi" id="btnWyloguj">Wyloguj</button>';
+      document.getElementById("btnWyloguj").onclick = function(){
+        STAN.gracz = ""; STAN.pin = ""; localStorage.removeItem("skoki_gracz"); localStorage.removeItem("skoki_pin"); laduj();
+      };
+      return;
+    }
+    box.innerHTML = '<label for="selGracz">Kto typuje?</label><select id="selGracz">' +
+      d.gracze.map(function(g){ return '<option value="'+esc(g.id)+'">'+esc(g.nazwa)+'</option>'; }).join("") + '</select>' +
+      '<input id="inpPin" type="password" inputmode="numeric" maxlength="8" placeholder="PIN" aria-label="PIN">' +
+      '<button class="przycisk" id="btnZaloguj">Wejdź</button>' +
+      (STAN.gracz && STAN.pin ? '<span class="login-blad">Zły gracz lub PIN — spróbuj jeszcze raz.</span>' : '');
+    document.getElementById("btnZaloguj").onclick = function(){
+      STAN.gracz = document.getElementById("selGracz").value; STAN.pin = document.getElementById("inpPin").value.trim();
+      localStorage.setItem("skoki_gracz", STAN.gracz); localStorage.setItem("skoki_pin", STAN.pin); laduj();
+    };
+    document.getElementById("inpPin").onkeydown = function(e){ if(e.key === "Enter") document.getElementById("btnZaloguj").click(); };
+  }
+
+  // ---------- CAŁOŚĆ ----------
+  function rysujWszystko(){
+    var d = STAN.dane, kont = document.getElementById("zawartosc");
+    if(!d || !d.ok){ kont.innerHTML = '<p class="info-pasek blad">'+esc((d && d.blad) || "Błąd danych z serwera.")+'</p>'; return; }
+    kont.innerHTML = htmlTablica() + htmlTypowanie() + htmlTcs() +
+      '<nav class="filtry" aria-label="Filtr konkursów">' +
+      [["nadchodzace","Nadchodzące"],["rozegrane","Rozegrane"],["wszystkie","Wszystkie"]].map(function(f){
+        return '<button class="filtr'+(STAN.filtr===f[0]?" aktywny":"")+'" data-f="'+f[0]+'">'+f[1]+'</button>'; }).join("") +
+      '</nav><section id="lista">'+htmlLista()+'</section>';
+    kont.querySelectorAll(".filtr").forEach(function(b){
+      b.onclick = function(){ STAN.filtr = b.dataset.f;
+        kont.querySelectorAll(".filtr").forEach(function(x){ x.classList.toggle("aktywny", x === b); });
+        document.getElementById("lista").innerHTML = htmlLista(); };
+    });
+    podepnijFormularze();
+  }
+
+  // ---------- TABLICA ----------
+  function htmlTablica(){
+    var d = STAN.dane, st = {};
+    d.gracze.forEach(function(g){ st[g.id] = {g:g, pkt:0, dok:0, polak:0, tcs:0}; });
+    var rozegrane = 0;
+    d.konkursy.forEach(function(k){
+      if(!k.wynik) return; rozegrane++;
+      d.gracze.forEach(function(g){ var p = k.punkty[g.id]; if(!p) return;
+        st[g.id].pkt += p.suma; st[g.id].dok += p.dokladne; st[g.id].polak += (p.polak ? 1 : 0); });
+    });
+    d.gracze.forEach(function(g){ var p = d.tcs.punkty[g.id]; if(p){ st[g.id].pkt += p; st[g.id].tcs = p; } });
+    var rank = d.gracze.map(function(g){ return st[g.id]; }).sort(function(a,b){
+      return b.pkt - a.pkt || b.dok - a.dok || a.g.nazwa.localeCompare(b.g.nazwa, "pl"); });
+    var lider = rank.length && rank[0].pkt > 0;
+    var wszystkich = d.konkursy.filter(function(k){ return k.status !== "odwołany"; }).length;
+    return '<section class="scoreboard" aria-label="Tabela typera"><div class="pasek-lidera" style="background:'+(lider?esc(rank[0].g.kolor):'var(--linia)')+'"></div>' +
+      '<div class="sb-naglowek"><h2>Klasyfikacja generalna</h2><span class="postep">rozegrane: '+rozegrane+' / '+wszystkich+'</span></div>' +
+      '<table><thead><tr><th scope="col">Gracz</th><th scope="col" title="Skoczkowie trafieni co do miejsca">Dokładne</th>' +
+      '<th scope="col" title="Trafiony najlepszy Polak">Polak</th><th scope="col">TCS</th><th scope="col">Punkty</th></tr></thead><tbody>' +
+      rank.map(function(s, i){
+        return '<tr'+(lider && s.pkt === rank[0].pkt ? ' class="lider"' : '')+'><td><span class="gracz-cell"><span class="pozycja">'+(i+1)+'.</span>' +
+          '<span class="kropka" style="background:'+esc(s.g.kolor)+'"></span><span class="gracz-nazwa">'+esc(s.g.nazwa)+'</span></span></td>' +
+          '<td class="stat-sm">'+s.dok+'</td><td class="stat-sm">'+s.polak+'</td><td class="stat-sm">'+(s.tcs ? "+"+s.tcs : "—")+'</td>' +
+          '<td><span class="pkt">'+s.pkt+'</span></td></tr>';
+      }).join("") + '</tbody></table></section>';
+  }
+
+  // ---------- DO OBSTAWIENIA ----------
+  function otwarte(){
+    var d = STAN.dane, teraz = new Date(), horyzont = new Date(teraz.getTime() + 5*24*3600e3);
+    return d.konkursy.filter(function(k){
+      var s = new Date(k.start);
+      return k.status !== "odwołany" && s > teraz && s <= horyzont && !k.typy[d.zalogowany];
+    });
+  }
+  function htmlPola(id){
+    var h = '<div class="pola">';
+    for(var i=1;i<=5;i++) h += '<label class="pole"><span class="nr">'+i+'.</span><input list="dl-wszyscy" class="sk" data-i="'+i+'" placeholder="skoczek na '+i+'. miejscu" autocomplete="off" aria-label="Miejsce '+i+'"></label>';
+    h += '<label class="pole polak-wiersz"><span class="etykieta">🇵🇱 Najlepszy Polak</span><input list="dl-polacy" class="polak" placeholder="wybierz" autocomplete="off" aria-label="Najlepszy Polak">' +
+      '<span class="etykieta">miejsce</span><input class="miejsce" type="number" min="1" max="70" inputmode="numeric" aria-label="Miejsce najlepszego Polaka"></label>';
+    return h + '</div>';
+  }
+  function htmlTypowanie(){
+    var d = STAN.dane;
+    if(!d.zalogowany) return '<div class="typuj-box"><h2 class="sekcja-naglowek">Do obstawienia<span class="dopisek">zaloguj się, żeby typować</span></h2></div>';
+    var lista = otwarte();
+    if(!lista.length) return '<div class="typuj-box"><h2 class="sekcja-naglowek">Do obstawienia<span class="dopisek">najbliższe 5 dni</span></h2>' +
+      '<p class="info-pasek" style="padding:14px 0">Wszystko obstawione — wracaj przed kolejnym konkursem 🎿</p></div>';
+    return '<div class="typuj-box"><h2 class="sekcja-naglowek">Do obstawienia<span class="dopisek">najbliższe 5 dni · '+lista.length+'</span></h2>' +
+      lista.map(function(k){
+        return '<div class="typuj-karta" data-cel="K'+k.nr+'"><div class="karta-tytul"><span class="gdzie">'+flaga(k.kraj)+' '+esc(k.miejsce)+'</span>' +
+          '<span class="kiedy">konkurs nr '+k.nr+(k.tcs?' · TCS':'')+' · '+esc(k.skocznia)+'<br>start '+fmtKiedy.format(new Date(k.start))+'</span></div>' +
+          htmlPola() + '<div class="typuj-akcje"><span class="uwaga">typ bez możliwości zmiany</span><span class="status"></span>' +
+          '<button class="przycisk btn-zapisz">Zapisz typ</button></div></div>';
+      }).join("") + '</div>';
+  }
+  function htmlTcs(){
+    var d = STAN.dane, t = d.tcs;
+    if(!t.start) return "";
+    var otw = new Date(t.start) > new Date();
+    var form = "";
+    if(otw && d.zalogowany && !t.typy[d.zalogowany]){
+      form = '<div class="typuj-karta" data-cel="TCS"><div class="karta-tytul"><span class="gdzie">🏆 Zwycięzca TCS</span>' +
+        '<span class="kiedy">bonus 5 pkt<br>do '+fmtKiedy.format(new Date(t.start))+'</span></div>' +
+        '<div class="pola"><label class="pole"><span class="nr">1.</span><input list="dl-wszyscy" class="tcs" placeholder="kto wygra cały Turniej?" autocomplete="off" aria-label="Zwycięzca TCS"></label></div>' +
+        '<div class="typuj-akcje"><span class="uwaga">typ bez możliwości zmiany</span><span class="status"></span><button class="przycisk btn-zapisz">Zapisz typ</button></div></div>';
+    }
+    var chips = d.gracze.map(function(g){
+      var x = t.typy[g.id], p = t.punkty[g.id];
+      var txt = x === null || x === undefined ? "—" : (x === "ukryty" ? "🔒" : esc(nazwisko(x.zwyciezca)));
+      var kl = p === 5 ? " dokladna" : (p === 0 ? " pudlo" : "");
+      return '<span class="chip'+kl+'"><span class="kropka" style="background:'+esc(g.kolor)+'"></span>'+esc(g.nazwa)+': '+txt+(p ? ' +'+p : '')+'</span>';
+    }).join(" ");
+    return '<div class="typuj-box"><h2 class="sekcja-naglowek">Turniej Czterech Skoczni<span class="dopisek">'+(t.zwyciezca ? 'zwycięzca: '+esc(nazwisko(t.zwyciezca)) : (otw ? 'typowanie otwarte' : 'trwa'))+'</span></h2>' +
+      form + '<div class="typy">'+chips+'</div></div>';
+  }
+
+  function podepnijFormularze(){
+    document.querySelectorAll(".typuj-karta").forEach(function(karta){
+      var btn = karta.querySelector(".btn-zapisz"), status = karta.querySelector(".status");
+      karta.querySelectorAll("input").forEach(function(inp){ inp.oninput = function(){ btn.dataset.potwierdz = ""; btn.textContent = "Zapisz typ"; inp.classList.remove("zle"); }; });
+      btn.onclick = function(){
+        var cel = karta.dataset.cel, dane, blad = "";
+        if(cel === "TCS"){
+          var s = znajdzSkoczka(karta.querySelector(".tcs").value);
+          if(!s){ blad = "Wybierz skoczka z listy."; karta.querySelector(".tcs").classList.add("zle"); }
+          else dane = {zwyciezca: s.name};
+        } else {
+          var top = [], widziani = {};
+          karta.querySelectorAll(".sk").forEach(function(inp){
+            var s = znajdzSkoczka(inp.value);
+            if(!s || widziani[s.name]){ inp.classList.add("zle"); blad = blad || (s ? "Skoczek powtórzony." : "Wybierz 5 skoczków z listy."); }
+            else { widziani[s.name] = 1; top.push(s.name); }
+          });
+          var pol = znajdzSkoczka(karta.querySelector(".polak").value, true);
+          var m = parseInt(karta.querySelector(".miejsce").value, 10);
+          if(!pol){ karta.querySelector(".polak").classList.add("zle"); blad = blad || "Wybierz Polaka z listy."; }
+          if(isNaN(m) || m < 1 || m > 70){ karta.querySelector(".miejsce").classList.add("zle"); blad = blad || "Podaj miejsce Polaka (1–70)."; }
+          dane = {top: top, polak: pol && pol.name, polakMiejsce: m};
+        }
+        if(blad){ status.className = "status typuj-blad"; status.textContent = blad; return; }
+        if(btn.dataset.potwierdz !== "1"){
+          btn.dataset.potwierdz = "1"; btn.textContent = "Na pewno? Zapisz";
+          status.className = "status"; status.textContent = ""; return;
+        }
+        btn.disabled = true; btn.textContent = "Zapisuję…";
+        zapisz(cel, dane, function(odp){
+          if(odp.ok){ status.className = "status typuj-ok"; status.textContent = "Zapisane ✔"; setTimeout(laduj, 700); }
+          else { btn.disabled = false; btn.dataset.potwierdz = ""; btn.textContent = "Zapisz typ";
+            status.className = "status typuj-blad"; status.textContent = odp.blad || "Nie udało się zapisać."; }
+        });
+      };
+    });
+  }
+
+  // ---------- LISTA KONKURSÓW ----------
+  function htmlLista(){
+    var d = STAN.dane, teraz = new Date();
+    var lista = d.konkursy.filter(function(k){
+      if(STAN.filtr === "rozegrane") return !!k.wynik || k.status === "odwołany";
+      if(STAN.filtr === "nadchodzace") return !k.wynik && k.status !== "odwołany";
+      return true;
+    });
+    if(STAN.filtr === "rozegrane") lista = lista.slice().reverse();
+    if(!lista.length) return '<p class="info-pasek">Nic tu jeszcze nie ma.</p>';
+    var nastepny = d.konkursy.find(function(k){ return !k.wynik && k.status !== "odwołany" && new Date(k.start) > teraz; });
+
+    return lista.map(function(k){
+      var start = new Date(k.start), wTrakcie = !k.wynik && k.status !== "odwołany" && start <= teraz;
+      var badge = k.status === "odwołany" ? '<span class="badge">Odwołany</span>' :
+        (nastepny && nastepny.nr === k.nr ? '<span class="badge">Następny</span>' : (wTrakcie ? '<span class="badge">Trwa / czekamy na wynik</span>' : ''));
+      var podium = "";
+      if(k.wynik){
+        podium = '<div class="podium">' + k.wynik.top.map(function(w){
+          return '<span><span class="poz">'+w.rank+'.</span>'+esc(nazwisko(w.name))+'</span>'; }).join("") +
+          (k.wynik.polak ? '<span class="pl">🇵🇱 '+esc(nazwisko(k.wynik.polak.name))+' – '+(k.wynik.polak.rank || "?")+'.</span>' : '<span class="pl">🇵🇱 brak Polaka w wynikach</span>') + '</div>';
+      }
+      var ktosTypowal = d.gracze.some(function(g){ return k.typy[g.id] !== null && k.typy[g.id] !== undefined; });
+      var kompakt = !k.wynik && !ktosTypowal && !(nastepny && nastepny.nr === k.nr);
+      var wiersze = kompakt ? "" : d.gracze.map(function(g){
+        var t = k.typy[g.id], p = k.punkty[g.id];
+        var typy;
+        if(t === null || t === undefined) typy = '<span class="chip pudlo">brak typu</span>';
+        else if(t === "ukryty") typy = '<span class="chip">🔒 obstawione</span>';
+        else {
+          typy = t.top.map(function(n, i){
+            var kl = p ? p.top[i].kl : "";
+            return '<span class="chip '+kl+'" title="'+esc(n)+'"><span class="i">'+(i+1)+'</span>'+esc(nazwisko(n))+'</span>';
+          }).join("");
+          var plTraf = p && p.polak, mTraf = p && p.polakMiejsce;
+          typy += '<span class="chip polak'+((plTraf||mTraf)?' traf':'')+'" title="'+esc(t.polak)+'">🇵🇱 '+esc(nazwisko(t.polak))+' – '+t.polakMiejsce+'.' +
+            (p ? ' <b>'+(p.polak + p.polakMiejsce ? '+'+(p.polak + p.polakMiejsce) : '0')+'</b>' : '') + '</span>';
+        }
+        var suma = p ? '<span class="suma">'+p.suma+'</span>' : '<span class="suma brak">—</span>';
+        return '<div class="wiersz-gracza"><span class="kto"><span class="kropka" style="background:'+esc(g.kolor)+'"></span>'+esc(g.nazwa)+'</span>' +
+          '<span class="typy">'+typy+'</span>'+suma+'</div>';
+      }).join("");
+      return '<div class="konkurs'+(kompakt ? ' kompakt' : '')+(nastepny && nastepny.nr === k.nr ? ' nastepny' : '')+(k.status === "odwołany" ? ' odwolany' : '')+'">' +
+        '<div class="meta"><span>nr '+k.nr+' · '+fmtKiedy.format(start)+' · '+esc(k.skocznia)+(k.tcs ? ' · <span class="badge tcs">TCS</span>' : '')+'</span>'+badge+'</div>' +
+        '<div class="tytul"><span class="flaga">'+flaga(k.kraj)+'</span>'+esc(k.miejsce)+'</div>' + podium + wiersze + '</div>';
+    }).join("");
+  }
+
+  laduj();
+})();
+</script>
+</body>
+</html>
