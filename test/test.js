@@ -41,10 +41,11 @@ test("podsumowanie: top5 + najlepszy Polak", () => {
 
 // ---------- PARSER ZAWODÓW (strona eventu) ----------
 const zawody = JSON.parse(JSON.stringify(ctx.parsujZawodyFIS(html("competitions_lahti_2025.html.gz"))));
-test("parser eventu: tylko indywidualny konkurs mężczyzn (bez kobiet, kwalifikacji, super teamu)", () => {
-  assert.deepStrictEqual(zawody.map(z => z.raceid), ["7262"]);
+test("parser eventu: konkurs ind. M + kwalifikacje M (bez kobiet i super teamu)", () => {
+  assert.deepStrictEqual(zawody.filter(z => z.typ === "konkurs").map(z => z.raceid), ["7262"]);
+  assert.deepStrictEqual(zawody.filter(z => z.typ === "kwalifikacje").map(z => z.raceid), ["7261"]);
   assert.deepStrictEqual(
-    { data: zawody[0].data, godzina: zawody[0].godzina, strefa: zawody[0].strefa, odwolany: zawody[0].odwolany },
+    (z => ({ data: z.data, godzina: z.godzina, strefa: z.strefa, odwolany: z.odwolany }))(zawody.find(z => z.typ === "konkurs")),
     { data: "2025-03-22", godzina: "17:35", strefa: "Europe/Helsinki", odwolany: false });
 });
 

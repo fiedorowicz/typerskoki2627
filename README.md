@@ -25,7 +25,7 @@ Ta sama architektura co typery F1 i Premier League: strona na GitHub Pages, a w 
 3. Wejdź w **Settings → Pages → Deploy from a branch**, wybierz `main` i `/ (root)`. Strona będzie pod adresem `https://fiedorowicz.github.io/typer-skoki/`.
 
 ## Obsługa
-- **Godziny startu** poprawiają się same z FIS co 6 godzin. Możesz je też zmienić ręcznie w zakładce *Konkursy* (kolumna E).
+- **Godziny startu** poprawiają się same z FIS co 3 godziny. Możesz je też zmienić ręcznie w zakładce *Konkursy* (kolumna E).
 - **Plan B dla wyników:** jeśli FIS nie da się pobrać, po konkursie wpisz w *Konkursy* kolumny P1–P5 (nazwiska w formacie z zakładki *Skoczkowie*, np. `EMBACHER Stephan`), *Najlepszy Polak* oraz *Miejsce Polaka*. Ręczny wpis ma pierwszeństwo, a punkty przeliczą się od razu.
 - **Odwołany konkurs:** wpisz `odwołany` w kolumnie *Status*. Konkurs wypadnie z punktacji.
 - **Brakujący skoczek na liście:** dopisz wiersz w zakładce *Skoczkowie* (nazwisko w formacie FIS plus kraj, np. `POL`). Po udanym pobraniu wyników z FIS lista uzupełnia się sama.

@@ -510,9 +510,11 @@ function parsujZawodyFIS(html) {
     if (!raceid) return;
     var t = tekst_(w);
     var kategoria = /\b(WC|WSC) M\b/.test(t);
+    var kwalifikacje = /\bQUA M\b/.test(t);
     var druzynowy = /team|mixed|super|duet/i.test(t);
-    if (!kategoria || druzynowy) return;
+    if ((!kategoria && !kwalifikacje) || druzynowy) return;
     out.push({
+      typ: kategoria ? "konkurs" : "kwalifikacje",
       raceid: raceid,
       data: (w.match(/data-date="([^"]+)"/) || [])[1] || "",
       godzina: (w.match(/data-time="([^"]*)"/) || [])[1] || "",
@@ -541,7 +543,7 @@ function synchronizuj() {
   if (!lock.tryLock(30000)) return;
   try {
     var ostatnio = ustawienie_("kalendarz_odswiezony");
-    var dawno = !ostatnio || (new Date() - new Date(ostatnio)) > 6 * 3600 * 1000;
+    var dawno = !ostatnio || (new Date() - new Date(ostatnio)) > 3 * 3600 * 1000;
     if (dawno) { try { odswiezKalendarz_(false); } catch (err) { Logger.log("Kalendarz: " + err); } }
     pobierzWyniki_();
     policzTcs_();
@@ -559,10 +561,10 @@ function odswiezKalendarz_(zSkoczkami) {
   var eventy = parsujKalendarzFIS(pobierz_(url));
   if (!eventy.length) throw new Error("Pusty kalendarz FIS — może zmienił się format strony.");
 
-  var zawody = [];
+  var zawody = [], kwal = [];
   eventy.forEach(function (id) {
     var h = pobierz_(FIS + "/event-details.html?sectorcode=JP&eventid=" + id + "&seasoncode=" + SEZON_FIS);
-    parsujZawodyFIS(h).forEach(function (z) { zawody.push(z); });
+    parsujZawodyFIS(h).forEach(function (z) { (z.typ === "konkurs" ? zawody : kwal).push(z); });
   });
 
   var sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(ARK_KONKURSY);
@@ -595,6 +597,16 @@ function odswiezKalendarz_(zSkoczkami) {
       catch (err) { Logger.log("Wyniki " + z.raceid + ": " + err); }
     });
   }
+
+  // Kwalifikacje z ostatnich 2 dni i najbliższych 3 — dopisują do listy skoczków
+  // zawodników spoza dotychczasowych wyników (np. polską grupę krajową w Wiśle)
+  kwal.filter(function (z) {
+    var d = new Date(z.data);
+    return d > new Date(teraz.getTime() - 2 * 864e5) && d < new Date(teraz.getTime() + 3 * 864e5) && !z.odwolany;
+  }).forEach(function (z) {
+    try { dopiszSkoczkow_(parsujWynikiFIS(pobierz_(FIS + "/results.html?sectorcode=JP&raceid=" + z.raceid))); }
+    catch (err) { Logger.log("Kwalifikacje " + z.raceid + ": " + err); }
+  });
 
   ustawienie_("kalendarz_odswiezony", new Date().toISOString());
   Logger.log("Kalendarz FIS: " + zawody.length + " konkursów ind. M. Zmiany godzin: " + (zmiany.join(", ") || "brak"));
